@@ -65,14 +65,24 @@ typedef void* (*pFpppppppp_t)(void*, void*, void*, void*, void*, void*, void*, v
 	GO(CRYPTO_set_mem_functions, iFppp_t) \
 	GO(BIO_printf, iFppV_t) \
 	GO(OPENSSL_sk_deep_copy, pFppp_t) \
+	GO(OSSL_PARAM_construct_double, pFppp_t) \
 	GO(OSSL_PARAM_construct_int, pFppp_t) \
+	GO(OSSL_PARAM_construct_int32, pFppp_t) \
+	GO(OSSL_PARAM_construct_int64, pFppp_t) \
+	GO(OSSL_PARAM_construct_long, pFppp_t) \
 	GO(OSSL_PARAM_construct_size_t, pFppp_t) \
+	GO(OSSL_PARAM_construct_time_t, pFppp_t) \
 	GO(OSSL_PARAM_construct_uint, pFppp_t) \
+	GO(OSSL_PARAM_construct_uint32, pFppp_t) \
 	GO(OSSL_PARAM_construct_uint64, pFppp_t) \
+	GO(OSSL_PARAM_construct_ulong, pFppp_t) \
 	GO(ERR_set_error, vFiipV_t) \
 	GO(ERR_vset_error, vFiipA_t) \
 	GO(RSA_generate_key, pFiLpp_t) \
+	GO(OSSL_PARAM_construct_BN, pFpppL_t) \
+	GO(OSSL_PARAM_construct_octet_ptr, pFpppL_t) \
 	GO(OSSL_PARAM_construct_octet_string, pFpppL_t) \
+	GO(OSSL_PARAM_construct_utf8_ptr, pFpppL_t) \
 	GO(OSSL_PARAM_construct_utf8_string, pFpppL_t) \
 	GO(ASN1_d2i_bio, pFpppp_t) \
 	GO(PEM_X509_INFO_read_bio, pFpppp_t) \

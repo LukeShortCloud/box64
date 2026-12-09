@@ -4438,10 +4438,17 @@ wrappedcrypto3:
   - BIO_printf
 - pFppp:
   - OPENSSL_sk_deep_copy
+  - OSSL_PARAM_construct_double
   - OSSL_PARAM_construct_int
+  - OSSL_PARAM_construct_int32
+  - OSSL_PARAM_construct_int64
+  - OSSL_PARAM_construct_long
   - OSSL_PARAM_construct_size_t
+  - OSSL_PARAM_construct_time_t
   - OSSL_PARAM_construct_uint
+  - OSSL_PARAM_construct_uint32
   - OSSL_PARAM_construct_uint64
+  - OSSL_PARAM_construct_ulong
 - vFiipV:
   - ERR_set_error
 - vFiipA:
@@ -4449,7 +4456,10 @@ wrappedcrypto3:
 - pFiLpp:
   - RSA_generate_key
 - pFpppL:
+  - OSSL_PARAM_construct_BN
+  - OSSL_PARAM_construct_octet_ptr
   - OSSL_PARAM_construct_octet_string
+  - OSSL_PARAM_construct_utf8_ptr
   - OSSL_PARAM_construct_utf8_string
 - pFpppp:
   - ASN1_d2i_bio

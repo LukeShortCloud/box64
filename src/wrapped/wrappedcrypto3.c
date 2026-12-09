@@ -933,8 +933,15 @@ EXPORT void* my3_OSSL_PARAM_construct_##A(x64emu_t* emu, void* ret, void* key, v
 }
 GO(int)
 GO(uint)
+GO(long)
+GO(ulong)
+GO(int32)
+GO(uint32)
+GO(int64)
 GO(uint64)
 GO(size_t)
+GO(time_t)
+GO(double)
 #undef GO
 
 #define GO(A)                                                                                               \
@@ -945,7 +952,10 @@ EXPORT void* my3_OSSL_PARAM_construct_##A(x64emu_t* emu, void* ret, void* key, v
     return ret;                                                                                             \
 }
 GO(octet_string)
+GO(octet_ptr)
 GO(utf8_string)
+GO(utf8_ptr)
+GO(BN)
 #undef GO
 
 #define GO(A)   \
