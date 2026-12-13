@@ -4326,15 +4326,17 @@ EXPORT void* my_mmap64(x64emu_t* emu, void *addr, size_t length, int prot, int f
     uintptr_t last_edge_page = 0;
     uint32_t first_edge_prot = 0;
     uint32_t last_edge_prot = 0;
+    int copy_file = box64_pagesize > X86_PAGE_SIZE && !box64_wine && !(flags & MAP_ANONYMOUS) && fd >= 0 && offset >= 0 &&
+                    ((start | mapped_end | (uintptr_t)offset) & (box64_pagesize - 1));
 
     // For Wine: a guest MAP_FIXED mapping may only partially cover its first or last host page.
     // replace all complete host pages normally, but preserve unrelated guest pages at the edges.
     // the edge host pages retain the union of their old and new protections because the kernel cannot protect
     // their 4k guest pages independently
     if(box64_pagesize > X86_PAGE_SIZE && addr && length && end > start && mapped_end >= end &&
-       !(start & (X86_PAGE_SIZE - 1)) && (flags & MAP_FIXED) && (flags & MAP_ANONYMOUS) &&
-       (flags & MAP_PRIVATE) && !(flags & MAP_SHARED) && !offset && host_end &&
-       (start != host_start || mapped_end != host_end) &&
+       !(start & (X86_PAGE_SIZE - 1)) && (flags & MAP_FIXED) && ((flags & MAP_ANONYMOUS) || copy_file) &&
+       (flags & MAP_PRIVATE) && !(flags & MAP_SHARED) && (!offset || copy_file) && host_end &&
+       (start != host_start || mapped_end != host_end || copy_file) &&
        (start == host_start || (memExist(host_start) && memExist(host_start + box64_pagesize - 1))) &&
        (mapped_end == host_end || (memExist(host_end - box64_pagesize) && memExist(host_end - 1)))) {
         uintptr_t full_start = start == host_start ? start : host_start + box64_pagesize;
@@ -4369,7 +4371,8 @@ EXPORT void* my_mmap64(x64emu_t* emu, void *addr, size_t length, int prot, int f
         }
 
         if(!failed && full_start < full_end &&
-           box_mmap((void*)full_start, full_end - full_start, prot, flags, fd, offset) == MAP_FAILED) {
+           box_mmap((void*)full_start, full_end - full_start, copy_file ? (PROT_READ | PROT_WRITE) : prot,
+                    copy_file ? (flags | MAP_ANONYMOUS) : flags, copy_file ? -1 : fd, copy_file ? 0 : offset) == MAP_FAILED) {
             failed = 1;
             saved_errno = errno;
         }
@@ -4384,6 +4387,24 @@ EXPORT void* my_mmap64(x64emu_t* emu, void *addr, size_t length, int prot, int f
             if(mapped_end != host_end && (!emulated_first_edge || last_edge_page != first_edge_page)) {
                 uintptr_t edge_start = start > last_edge_page ? start : last_edge_page;
                 memset((void*)edge_start, 0, mapped_end - edge_start);
+            }
+        }
+        if(!failed && copy_file) {
+            struct stat st;
+            size_t size = length;
+            if(!fstat(fd, &st) && S_ISREG(st.st_mode))
+                size = st.st_size <= offset ? 0 : (st.st_size - offset < (off_t)length ? (size_t)(st.st_size - offset) : length);
+            if(pread_mmap(fd, addr, size, offset)) {
+                failed = 1;
+                saved_errno = errno;
+            }
+        }
+        if(!failed && copy_file && full_start < full_end) {
+            int host_prot = prot & ~PROT_CUSTOM;
+            if(host_prot & PROT_WRITE) host_prot |= PROT_READ;
+            if(mprotect((void*)full_start, full_end - full_start, host_prot)) {
+                failed = 1;
+                saved_errno = errno;
             }
         }
 
